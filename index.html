@@ -82,7 +82,25 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
 
-    <section id="auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 p-4" aria-modal="true" role="dialog" aria-labelledby="auth-title">
+    <section id="startup-gate" class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950 p-4" role="status" aria-live="polite" aria-label="Chargement de IronTracker">
+        <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+            <div class="text-center">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 text-xl text-slate-950">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <h2 class="text-xl font-bold text-white">Chargement de IronTracker</h2>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-sm">
+                <span id="startup-status" class="text-slate-400">Préparation...</span>
+                <span id="startup-percent" class="font-mono font-bold text-emerald-400">0%</span>
+            </div>
+            <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Progression du chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="startup-progress-fill" class="h-full rounded-full bg-emerald-500 transition-[width] duration-200" style="width: 0%"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="auth-gate" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 p-4" aria-modal="true" role="dialog" aria-labelledby="auth-title">
         <form id="auth-form" data-mode="signin" class="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
             <div class="text-center">
                 <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 text-xl text-slate-950">
@@ -97,17 +115,33 @@
             </label>
             <label class="block text-sm text-slate-300" for="auth-password">
                 Mot de passe
-                <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                <span class="relative mt-1 block">
+                    <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 pr-10 text-white focus:border-emerald-500 focus:outline-none">
+                    <button id="auth-password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-white">
+                        <i id="auth-password-toggle-icon" class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
+                </span>
             </label>
             <button id="auth-submit" type="submit" class="w-full rounded-lg bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400">Se connecter</button>
             <button id="auth-forgot-password" type="button" class="w-full text-sm text-slate-400 hover:text-white">Mot de passe oublié ?</button>
             <button id="auth-mode-toggle" type="button" class="w-full text-sm text-indigo-300 hover:text-indigo-200">Créer un compte</button>
-            <button id="auth-resend-confirmation" type="button" class="w-full text-sm text-slate-400 hover:text-white">Renvoyer l’e-mail de confirmation</button>
             <p id="auth-status" class="min-h-5 text-center text-sm text-slate-400" role="status" aria-live="polite"></p>
+        </form>
+        <form id="password-recovery-form" class="hidden relative w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 pt-14 shadow-2xl">
+            <button id="recovery-back" type="button" aria-label="Retour à la connexion" class="absolute left-4 top-4 rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <label id="recovery-email-label" class="block text-sm text-slate-300" for="recovery-email">
+                Adresse e-mail
+                <input id="recovery-email" type="email" autocomplete="email" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+            </label>
+            <button id="recovery-submit" type="submit" class="w-full whitespace-nowrap rounded-lg bg-emerald-500 px-2 py-2 text-[11px] font-bold text-slate-950 hover:bg-emerald-400">Envoyer le lien de réinitialisation de mot de passe</button>
+            <button id="recovery-resend" type="button" class="hidden w-full text-sm text-slate-400 hover:text-white">Rien reçu ? Renvoyer le mail de réinitialisation de mot de passe</button>
+            <p id="recovery-status" class="min-h-5 text-center text-sm text-slate-400" role="status" aria-live="polite"></p>
         </form>
         <form id="password-update-form" class="hidden w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
             <div class="text-center">
-                <h2 class="text-xl font-bold text-white">Choisir un nouveau mot de passe</h2>
+                <h2 id="password-update-title" class="text-xl font-bold text-white">Choisir un nouveau mot de passe</h2>
                 <p class="mt-2 text-sm text-slate-400">Saisis ton nouveau mot de passe pour IronTracker.</p>
             </div>
             <label class="block text-sm text-slate-300" for="new-password">
@@ -456,6 +490,19 @@
                     </div>
                 </div>
             </div>
+
+            <section id="action-history-panel" aria-labelledby="action-history-title" class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 id="action-history-title" class="text-lg font-bold text-white">Historique des actions</h2>
+                        <p class="mt-1 text-xs text-slate-400">Clique sur une action pour restaurer l’état précédent. Les actions plus récentes seront aussi annulées.</p>
+                    </div>
+                    <span id="action-history-count" class="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 font-mono text-xs text-slate-400">0 / 100</span>
+                </div>
+                <ol id="action-history-list" class="max-h-96 space-y-2 overflow-y-auto" aria-live="polite" aria-relevant="additions text">
+                    <li class="text-sm text-slate-500">Aucune action enregistrée.</li>
+                </ol>
+            </section>
         </section>
 
         <!-- SECTION 2: ANALYSE & COMPARATIF -->
@@ -467,7 +514,7 @@
                     <h2 class="text-lg font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-chart-pie text-indigo-400"></i> Comparatif des Performances
                     </h2>
-                    <p class="text-xs text-slate-400">Choisissez une période pour les indicateurs et graphiques. Le tableau compare toutes les périodes proposées à leur intervalle précédent.</p>
+                    <p class="text-xs text-slate-400">Choisissez une période pour les indicateurs et graphiques. La durée des tranches du tableau comparatif se règle séparément dans son en-tête.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
@@ -548,9 +595,9 @@
                 <!-- Charge Max -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
                     <div class="flex justify-between items-start">
-                        <span id="kpi-max-weight-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Charge Max Soulevée</span>
-                        <div class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
-                            <i class="fa-solid fa-weight-hanging"></i>
+                        <span id="kpi-max-weight-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Charge max soulevée (top sets)</span>
+                        <div class="p-2 rounded-xl bg-yellow-500/10 text-yellow-400">
+                            <i class="fa-solid fa-trophy"></i>
                         </div>
                     </div>
                     <div class="mt-2 flex items-baseline gap-2">
@@ -560,35 +607,34 @@
                     <p id="kpi-max-weight-description" class="text-[11px] text-slate-500 mt-1">Poids max sur 1 série</p>
                 </div>
 
-                <!-- Volume Total -->
+                <!-- Minimum 1RM -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
                     <div class="flex justify-between items-start">
-                        <span id="kpi-volume-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Volume Total (60 jours)</span>
+                        <span id="kpi-third-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">1RM estimé le plus bas (top sets)</span>
                         <div class="p-2 rounded-xl bg-purple-500/10 text-purple-400">
-                            <i class="fa-solid fa-layer-group"></i>
+                            <i class="fa-solid fa-weight-hanging"></i>
                         </div>
                     </div>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="kpi-volume" class="text-2xl font-black text-white">0 kg</span>
-                        <span id="kpi-volume-diff" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">--</span>
+                        <span id="kpi-third-value" class="text-2xl font-black text-white">0 kg</span>
+                        <span id="kpi-third-diff" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">--</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Somme de (Charge × Reps)</p>
+                    <p id="kpi-third-description" class="text-[11px] text-slate-500 mt-1">Aucune série sur la période</p>
                 </div>
 
-                <!-- Reps & Repos Moyen -->
+                <!-- Minimum de charge -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
                     <div class="flex justify-between items-start">
-                        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Moyenne Reps / Repos</span>
+                        <span id="kpi-fourth-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Charge minimale soulevée (top sets)</span>
                         <div class="p-2 rounded-xl bg-amber-500/10 text-amber-400">
-                            <i class="fa-solid fa-stopwatch"></i>
+                            <i class="fa-solid fa-weight-hanging"></i>
                         </div>
                     </div>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="kpi-avg-reps" class="text-xl font-black text-white">0 reps</span>
-                        <span class="text-slate-600">|</span>
-                        <span id="kpi-avg-rest" class="text-xl font-black text-amber-400">0s</span>
+                        <span id="kpi-fourth-value" class="text-2xl font-black text-white">0 kg</span>
+                        <span id="kpi-fourth-diff" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">--</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Moyenne observée par série</p>
+                    <p id="kpi-fourth-description" class="text-[11px] text-slate-500 mt-1">Aucune série sur la période</p>
                 </div>
             </div>
 
@@ -626,11 +672,33 @@
 
             <!-- Tableau comparatif des périodes -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-scale-balanced text-amber-400"></i> Bilan Comparatif détaillé par période
-                </h3>
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-amber-400"></i> Bilan Comparatif détaillé par période
+                    </h3>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div>
+                            <label for="comparative-table-period-select" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1 font-semibold">Durée des tranches du tableau</label>
+                            <select id="comparative-table-period-select" onchange="updateAnalytics()" class="bg-slate-950 border border-slate-700 text-sm text-emerald-400 font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500">
+                                <option value="15">15 jours</option>
+                                <option value="30" selected>30 jours</option>
+                                <option value="60">60 jours</option>
+                                <option value="90">90 jours</option>
+                                <option value="120">120 jours</option>
+                                <option value="180">180 jours</option>
+                                <option value="360">360 jours</option>
+                                <option value="custom">Personnalisée</option>
+                            </select>
+                        </div>
+                        <div id="comparative-table-custom-days-control" class="hidden">
+                            <label for="comparative-table-custom-days" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1 font-semibold">Nombre de jours</label>
+                            <input id="comparative-table-custom-days" type="number" min="1" step="1" value="30" onchange="updateAnalytics()" class="w-28 bg-slate-950 border border-slate-700 text-sm text-emerald-400 font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[1500px] text-left text-xs">
+                    <table class="w-max table-fixed text-left text-xs">
+                        <colgroup id="comparative-table-columns"></colgroup>
                         <thead id="comparative-table-head" class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800"></thead>
                         <tbody id="comparative-table-body" class="divide-y divide-slate-800/60">
                             <!-- JS Dynamic Content -->
@@ -752,6 +820,8 @@
     <script>
         // État Global
         let workoutData = [];
+        let actionHistory = [];
+        let lastRecordedState = null;
         let currentSortField = 'date';
         let currentSortOrder = 'desc';
         let currentTablePage = 1;
@@ -768,6 +838,16 @@
             { value: '24m', label: '2 dernières années', shortLabel: '2 ans', months: 24 },
             { value: '36m', label: '3 dernières années', shortLabel: '3 ans', months: 36 },
             { value: '48m', label: '4 dernières années', shortLabel: '4 ans', months: 48 }
+        ];
+        const comparativeTablePeriods = [
+            { value: '15', label: '15 jours', days: 15, halfMonth: true },
+            { value: '30', label: '30 jours', days: 30 },
+            { value: '60', label: '60 jours', days: 60 },
+            { value: '90', label: '90 jours', days: 90 },
+            { value: '120', label: '120 jours', days: 120 },
+            { value: '180', label: '180 jours', days: 180 },
+            { value: '360', label: '360 jours', days: 360 },
+            { value: 'custom', label: 'Personnalisée', custom: true }
         ];
         let tableRenderTimer = null;
         let progressionChartInstance = null;
@@ -793,6 +873,7 @@
         const customExercisesStorageKey = 'iron_tracker_custom_exercises';
         const removedExercisesStorageKey = 'iron_tracker_removed_exercises';
         const customFormatsStorageKey = 'iron_tracker_custom_formats';
+        const actionHistoryStorageKey = 'iron_tracker_action_history';
         const defaultFormats = ['x1', 'x2', 'x3', 'x5', 'x6'];
         const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
             ? window.supabase.createClient(
@@ -811,6 +892,7 @@
         let cloudSaveQueue = Promise.resolve();
         let appInitializationPromise = null;
         let appInitializationUserId = null;
+        let startupCheckPending = true;
 
         const exerciseCatalog = [
             "Développé couché bench",
@@ -961,6 +1043,7 @@
             loadCustomExercises();
             loadRemovedExercises();
             loadCustomFormats();
+            loadActionHistory();
             
             // Rendu initial
             renderTable();
@@ -1006,15 +1089,99 @@
             document.getElementById('auth-forgot-password').classList.toggle('hidden', isSignUp);
             document.getElementById('auth-password').autocomplete = isSignUp ? 'new-password' : 'current-password';
             document.getElementById('auth-form').dataset.mode = mode;
+            document.getElementById('auth-form').classList.remove('hidden');
+            document.getElementById('password-recovery-form').classList.add('hidden');
+            document.getElementById('auth-gate').setAttribute('aria-labelledby', 'auth-title');
             setAuthStatus('');
+        }
+
+        function toggleAuthPasswordVisibility() {
+            const passwordInput = document.getElementById('auth-password');
+            const toggleButton = document.getElementById('auth-password-toggle');
+            const toggleIcon = document.getElementById('auth-password-toggle-icon');
+            const isVisible = passwordInput.type === 'password';
+
+            passwordInput.type = isVisible ? 'text' : 'password';
+            toggleButton.setAttribute('aria-label', isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            toggleButton.setAttribute('aria-pressed', String(isVisible));
+            toggleIcon.classList.toggle('fa-eye', !isVisible);
+            toggleIcon.classList.toggle('fa-eye-slash', isVisible);
+        }
+
+        function showPasswordRecoveryForm() {
+            const email = document.getElementById('auth-email').value.trim();
+            document.getElementById('auth-gate').classList.remove('hidden');
+            document.getElementById('auth-form').classList.add('hidden');
+            document.getElementById('password-recovery-form').classList.remove('hidden');
+            document.getElementById('auth-gate').setAttribute('aria-labelledby', 'recovery-email-label');
+            document.getElementById('recovery-email').value = email;
+            document.getElementById('recovery-resend').classList.add('hidden');
+            document.getElementById('recovery-status').textContent = '';
+            document.getElementById('recovery-email').focus();
+        }
+
+        async function sendPasswordRecoveryEmail(isResend) {
+            const form = document.getElementById('password-recovery-form');
+            const emailInput = document.getElementById('recovery-email');
+            const status = document.getElementById('recovery-status');
+            const button = document.getElementById(isResend ? 'recovery-resend' : 'recovery-submit');
+            if (!form.reportValidity()) return;
+            if (!supabaseClient) {
+                status.textContent = 'Le service de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis actualise la page.';
+                status.className = 'min-h-5 text-center text-sm text-rose-300';
+                return;
+            }
+
+            button.disabled = true;
+            status.textContent = 'Envoi du courriel…';
+            status.className = 'min-h-5 text-center text-sm text-slate-400';
+            try {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(emailInput.value.trim(), {
+                    redirectTo: appRedirectUrl
+                });
+                if (error) throw error;
+                document.getElementById('recovery-resend').classList.remove('hidden');
+                status.textContent = 'Si cette adresse correspond à un compte, un e-mail de réinitialisation a été envoyé.';
+            } catch (error) {
+                status.textContent = error.message || 'Impossible d’envoyer le courriel de réinitialisation.';
+                status.className = 'min-h-5 text-center text-sm text-rose-300';
+            } finally {
+                button.disabled = false;
+            }
         }
 
         function showPasswordUpdateForm() {
             passwordRecoveryPending = true;
+            document.getElementById('startup-gate').classList.add('hidden');
             document.getElementById('auth-gate').classList.remove('hidden');
             document.getElementById('auth-form').classList.add('hidden');
+            document.getElementById('password-recovery-form').classList.add('hidden');
             document.getElementById('password-update-form').classList.remove('hidden');
+            document.getElementById('auth-gate').setAttribute('aria-labelledby', 'password-update-title');
             document.getElementById('new-password').focus();
+        }
+
+        function updateStartupProgress(percent, status) {
+            const value = Math.max(0, Math.min(100, percent));
+            document.getElementById('startup-percent').textContent = `${Math.round(value)}%`;
+            document.getElementById('startup-progress-fill').style.width = `${value}%`;
+            document.getElementById('startup-gate').querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(Math.round(value)));
+            if (status) document.getElementById('startup-status').textContent = status;
+        }
+
+        function hideStartupGate() {
+            document.getElementById('startup-gate').classList.add('hidden');
+        }
+
+        async function finishStartupProgress(status) {
+            let percent = Number.parseInt(document.getElementById('startup-percent').textContent, 10) || 0;
+            if (status) document.getElementById('startup-status').textContent = status;
+            while (percent < 100) {
+                percent = Math.min(100, percent + 5);
+                updateStartupProgress(percent);
+                await new Promise(resolve => setTimeout(resolve, 30));
+            }
+            await new Promise(resolve => setTimeout(resolve, 180));
         }
 
         function displayStartupError(error) {
@@ -1027,11 +1194,15 @@
             localStorage.removeItem(customExercisesStorageKey);
             localStorage.removeItem(removedExercisesStorageKey);
             localStorage.removeItem(customFormatsStorageKey);
+            localStorage.removeItem(actionHistoryStorageKey);
             workoutData = [];
+            actionHistory = [];
             customExercises = [];
             removedExercises = [];
             customFormats = [];
             appInitialized = false;
+            lastRecordedState = captureActionState();
+            renderActionHistory();
         }
 
         function handleAuthSession(session) {
@@ -1039,6 +1210,7 @@
                 if (activeUserId) clearLocalAccountData();
                 activeUserId = null;
                 document.getElementById('account-controls').classList.add('hidden');
+                if (!startupCheckPending) hideStartupGate();
                 document.getElementById('auth-gate').classList.remove('hidden');
                 setAuthStatus('');
                 return;
@@ -1078,10 +1250,18 @@
                             !Array.isArray(payload.customFormats)) {
                             throw new Error('Les données cloud ont un format invalide.');
                         }
+                        const cloudActionHistory = payload.actionHistory === undefined ? [] : payload.actionHistory;
+                        if (!Array.isArray(cloudActionHistory) || cloudActionHistory.some(action =>
+                            !action || typeof action.timestamp !== 'string' || typeof action.description !== 'string' ||
+                            (action.undo !== undefined && !isValidActionUndo(action.undo))
+                        )) {
+                            throw new Error('L’historique des actions cloud a un format invalide.');
+                        }
                         localStorage.setItem('iron_tracker_local_db', JSON.stringify(payload.workoutData));
                         localStorage.setItem(customExercisesStorageKey, JSON.stringify(payload.customExercises));
                         localStorage.setItem(removedExercisesStorageKey, JSON.stringify(payload.removedExercises));
                         localStorage.setItem(customFormatsStorageKey, JSON.stringify(payload.customFormats));
+                        localStorage.setItem(actionHistoryStorageKey, JSON.stringify(cloudActionHistory.slice(0, 100)));
                     }
 
                     if (!appInitialized) initializeAppInterface();
@@ -1110,6 +1290,7 @@
             return {
                 version: 1,
                 workoutData,
+                actionHistory,
                 customExercises,
                 removedExercises,
                 customFormats
@@ -1183,61 +1364,38 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
+            let startupPercent = 0;
+            const startupTimer = setInterval(() => {
+                startupPercent = Math.min(92, startupPercent + 4);
+                updateStartupProgress(startupPercent, startupPercent < 92 ? 'Vérification du compte...' : 'Chargement des données...');
+            }, 120);
+
             document.getElementById('auth-mode-toggle').addEventListener('click', () => {
                 const currentMode = document.getElementById('auth-form').dataset.mode || 'signin';
                 setAuthMode(currentMode === 'signin' ? 'signup' : 'signin');
             });
 
-            document.getElementById('auth-resend-confirmation').addEventListener('click', async () => {
-                if (!supabaseClient) {
-                    setAuthStatus('Le service de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis actualise la page.', true);
-                    return;
-                }
-
-                const email = document.getElementById('auth-email').value.trim();
-                if (!email) {
-                    setAuthStatus('Saisis ton adresse e-mail pour recevoir un nouveau lien.', true);
-                    document.getElementById('auth-email').focus();
-                    return;
-                }
-
-                setAuthStatus('Envoi du courriel…');
-                try {
-                    const { error } = await supabaseClient.auth.resend({
-                        type: 'signup',
-                        email,
-                        options: { emailRedirectTo: appRedirectUrl }
-                    });
-                    if (error) throw error;
-                    setAuthStatus('Si le compte attend une confirmation, un nouveau lien vient d’être envoyé.');
-                } catch (error) {
-                    setAuthStatus(error.message || 'Impossible de renvoyer le courriel.', true);
-                }
+            document.getElementById('action-history-list').addEventListener('click', event => {
+                const actionButton = event.target.closest('[data-action-history-index]');
+                if (actionButton) undoActionFromHistory(Number(actionButton.dataset.actionHistoryIndex));
             });
 
-            document.getElementById('auth-forgot-password').addEventListener('click', async () => {
-                if (!supabaseClient) {
-                    setAuthStatus('Le service de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis actualise la page.', true);
-                    return;
-                }
+            document.getElementById('auth-password-toggle').addEventListener('click', toggleAuthPasswordVisibility);
 
-                const email = document.getElementById('auth-email').value.trim();
-                if (!email) {
-                    setAuthStatus('Saisis ton adresse e-mail pour recevoir un lien de réinitialisation.', true);
-                    document.getElementById('auth-email').focus();
-                    return;
-                }
+            document.getElementById('auth-forgot-password').addEventListener('click', showPasswordRecoveryForm);
 
-                setAuthStatus('Envoi du courriel…');
-                try {
-                    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-                        redirectTo: appRedirectUrl
-                    });
-                    if (error) throw error;
-                    setAuthStatus('Si cette adresse correspond à un compte, un e-mail de réinitialisation a été envoyé.');
-                } catch (error) {
-                    setAuthStatus(error.message || 'Impossible d’envoyer le courriel de réinitialisation.', true);
-                }
+            document.getElementById('recovery-back').addEventListener('click', () => {
+                setAuthMode('signin');
+                document.getElementById('auth-email').focus();
+            });
+
+            document.getElementById('password-recovery-form').addEventListener('submit', event => {
+                event.preventDefault();
+                sendPasswordRecoveryEmail(false);
+            });
+
+            document.getElementById('recovery-resend').addEventListener('click', () => {
+                sendPasswordRecoveryEmail(true);
             });
 
             document.getElementById('password-update-form').addEventListener('submit', async event => {
@@ -1324,19 +1482,41 @@
 
             const { data, error } = await supabaseClient.auth.getSession();
             if (error) {
+                clearInterval(startupTimer);
+                await finishStartupProgress('Connexion requise');
+                startupCheckPending = false;
+                hideStartupGate();
+                document.getElementById('auth-gate').classList.remove('hidden');
                 displayStartupError(error);
                 return;
             }
             if (data.session) {
                 if (passwordRecoveryPending) {
+                    clearInterval(startupTimer);
                     showPasswordUpdateForm();
                     return;
                 }
                 try {
                     await initializeAuthenticatedApp(data.session.user);
+                    clearInterval(startupTimer);
+                    await finishStartupProgress('Chargement terminé');
+                    startupCheckPending = false;
+                    hideStartupGate();
                 } catch (initializationError) {
+                    clearInterval(startupTimer);
+                    await finishStartupProgress('Impossible de charger le compte');
+                    startupCheckPending = false;
+                    hideStartupGate();
+                    document.getElementById('auth-gate').classList.remove('hidden');
                     displayStartupError(initializationError);
                 }
+            } else {
+                clearInterval(startupTimer);
+                await finishStartupProgress('Connexion requise');
+                startupCheckPending = false;
+                hideStartupGate();
+                document.getElementById('auth-gate').classList.remove('hidden');
+                setAuthStatus('');
             }
         });
 
@@ -1370,6 +1550,226 @@
         }
 
         // Sauvegarde et Chargement LocalStorage
+        function captureActionState() {
+            return JSON.parse(JSON.stringify({
+                workoutData,
+                customExercises,
+                removedExercises,
+                customFormats
+            }));
+        }
+
+        function createActionUndo(previousState, currentState) {
+            const previousEntriesById = new Map(previousState.workoutData.map(entry => [String(entry.id), entry]));
+            const currentEntriesById = new Map(currentState.workoutData.map(entry => [String(entry.id), entry]));
+
+            return {
+                addedIds: currentState.workoutData
+                    .filter(entry => !previousEntriesById.has(String(entry.id)))
+                    .map(entry => entry.id),
+                restoredEntries: previousState.workoutData
+                    .map((entry, index) => ({ entry, index }))
+                    .filter(({ entry }) => !currentEntriesById.has(String(entry.id))),
+                updatedEntries: previousState.workoutData
+                    .filter(entry => currentEntriesById.has(String(entry.id)) &&
+                        JSON.stringify(entry) !== JSON.stringify(currentEntriesById.get(String(entry.id))))
+                    .map(entry => ({ id: entry.id, entry })),
+                customExercises: JSON.stringify(previousState.customExercises) === JSON.stringify(currentState.customExercises)
+                    ? null
+                    : previousState.customExercises,
+                removedExercises: JSON.stringify(previousState.removedExercises) === JSON.stringify(currentState.removedExercises)
+                    ? null
+                    : previousState.removedExercises,
+                customFormats: JSON.stringify(previousState.customFormats) === JSON.stringify(currentState.customFormats)
+                    ? null
+                    : previousState.customFormats
+            };
+        }
+
+        function isValidActionUndo(undo) {
+            if (!undo || typeof undo !== 'object' || Array.isArray(undo) ||
+                !Array.isArray(undo.addedIds) ||
+                !Array.isArray(undo.restoredEntries) ||
+                !Array.isArray(undo.updatedEntries)) return false;
+
+            const validRestoredEntries = undo.restoredEntries.every(item =>
+                item && Number.isInteger(item.index) && item.index >= 0 &&
+                item.entry && typeof item.entry === 'object' && !Array.isArray(item.entry)
+            );
+            const validUpdatedEntries = undo.updatedEntries.every(item =>
+                item && (typeof item.id === 'string' || typeof item.id === 'number') &&
+                item.entry && typeof item.entry === 'object' && !Array.isArray(item.entry)
+            );
+            const validStringList = value => value === null ||
+                (Array.isArray(value) && value.every(item => typeof item === 'string'));
+
+            return undo.addedIds.every(id => typeof id === 'string' || typeof id === 'number') &&
+                validRestoredEntries &&
+                validUpdatedEntries &&
+                validStringList(undo.customExercises) &&
+                validStringList(undo.removedExercises) &&
+                validStringList(undo.customFormats);
+        }
+
+        function applyActionUndo(state, undo) {
+            if (!isValidActionUndo(undo)) throw new Error('Les informations de retour arrière sont invalides.');
+
+            const addedIds = new Set(undo.addedIds.map(String));
+            state.workoutData = state.workoutData.filter(entry => !addedIds.has(String(entry.id)));
+
+            undo.updatedEntries.forEach(({ id, entry }) => {
+                const index = state.workoutData.findIndex(item => String(item.id) === String(id));
+                if (index < 0) throw new Error('Une série à restaurer est introuvable.');
+                state.workoutData[index] = JSON.parse(JSON.stringify(entry));
+            });
+
+            undo.restoredEntries
+                .slice()
+                .sort((a, b) => a.index - b.index)
+                .forEach(({ entry, index }) => {
+                    if (state.workoutData.some(item => String(item.id) === String(entry.id))) {
+                        throw new Error('Une série à restaurer existe déjà.');
+                    }
+                    state.workoutData.splice(Math.min(index, state.workoutData.length), 0, JSON.parse(JSON.stringify(entry)));
+                });
+
+            if (undo.customExercises !== null) state.customExercises = [...undo.customExercises];
+            if (undo.removedExercises !== null) state.removedExercises = [...undo.removedExercises];
+            if (undo.customFormats !== null) state.customFormats = [...undo.customFormats];
+        }
+
+        function loadActionHistory() {
+            const saved = localStorage.getItem(actionHistoryStorageKey);
+            if (!saved) {
+                actionHistory = [];
+                lastRecordedState = captureActionState();
+                renderActionHistory();
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(saved);
+                if (!Array.isArray(parsed) || parsed.some(action =>
+                    !action || typeof action.timestamp !== 'string' || typeof action.description !== 'string' ||
+                    (action.undo !== undefined && !isValidActionUndo(action.undo))
+                )) {
+                    throw new Error('Format d’historique invalide');
+                }
+                actionHistory = parsed.slice(0, 100);
+            } catch (error) {
+                console.error('Impossible de charger l’historique des actions', error);
+                actionHistory = [];
+                showToast("Impossible de charger l’historique des actions", "error");
+            }
+            lastRecordedState = captureActionState();
+            renderActionHistory();
+        }
+
+        function renderActionHistory() {
+            const list = document.getElementById('action-history-list');
+            const count = document.getElementById('action-history-count');
+            if (!list || !count) return;
+
+            count.textContent = `${actionHistory.length} / 100`;
+            if (!actionHistory.length) {
+                list.innerHTML = '<li class="text-sm text-slate-500">Aucune action enregistrée.</li>';
+                return;
+            }
+
+            list.innerHTML = actionHistory.map((action, index) => {
+                const date = new Date(action.timestamp);
+                const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('fr-FR');
+                const canUndo = isValidActionUndo(action.undo);
+                const actionContent = canUndo
+                    ? `<button type="button" data-action-history-index="${index}" title="Restaurer l’état avant cette action" class="text-left text-sm text-slate-200 underline decoration-slate-600 underline-offset-2 hover:text-emerald-300 hover:decoration-emerald-400">${escapeHtml(action.description)}</button>`
+                    : `<span title="Cette ancienne action ne contient pas les données nécessaires au retour arrière." class="text-sm text-slate-400">${escapeHtml(action.description)} <span class="text-[10px] text-slate-600">(retour arrière indisponible)</span></span>`;
+                return `<li class="flex flex-col gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 sm:flex-row sm:items-baseline sm:gap-3">
+                    <time datetime="${escapeHtml(action.timestamp)}" class="shrink-0 text-[11px] text-slate-500">${escapeHtml(dateLabel)}</time>
+                    <div class="min-w-0">${actionContent}</div>
+                </li>`;
+            }).join('');
+        }
+
+        function recordActionHistory(description) {
+            const currentState = captureActionState();
+            const previousState = lastRecordedState || currentState;
+            actionHistory.unshift({
+                timestamp: new Date().toISOString(),
+                description,
+                undo: createActionUndo(previousState, currentState)
+            });
+            actionHistory = actionHistory.slice(0, 100);
+            lastRecordedState = currentState;
+            renderActionHistory();
+            try {
+                localStorage.setItem(actionHistoryStorageKey, JSON.stringify(actionHistory));
+            } catch (error) {
+                console.error('Impossible d’enregistrer l’historique des actions', error);
+                showToast("Action effectuée, mais impossible d’enregistrer l’historique", "error");
+            }
+            scheduleCloudSync();
+        }
+
+        function undoActionFromHistory(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= actionHistory.length) return;
+
+            const actionsToUndo = actionHistory.slice(0, index + 1);
+            if (actionsToUndo.some(action => !isValidActionUndo(action.undo))) {
+                showToast("Impossible de revenir avant une ancienne action dont les données ne sont plus disponibles.", "error");
+                return;
+            }
+
+            const selectedAction = actionHistory[index];
+            const newerCount = index;
+            const confirmation = newerCount
+                ? `Restaurer l’état avant « ${selectedAction.description} » ? Cette action et les ${newerCount} action(s) plus récente(s) seront annulées.`
+                : `Restaurer l’état avant « ${selectedAction.description} » ?`;
+            if (!window.confirm(confirmation)) return;
+
+            const restoredState = captureActionState();
+            try {
+                actionsToUndo.forEach(action => applyActionUndo(restoredState, action.undo));
+            } catch (error) {
+                console.error('Impossible de restaurer l’état demandé depuis l’historique', error);
+                showToast(error.message || "Impossible de restaurer cet état.", "error");
+                return;
+            }
+
+            const retainedHistory = actionHistory.slice(index + 1);
+            clearTimeout(undoDeleteTimer);
+            pendingUndoDelete = null;
+            pendingUndoBulkEdit = null;
+
+            try {
+                localStorage.setItem('iron_tracker_local_db', JSON.stringify(restoredState.workoutData));
+                localStorage.setItem(customExercisesStorageKey, JSON.stringify(restoredState.customExercises));
+                localStorage.setItem(removedExercisesStorageKey, JSON.stringify(restoredState.removedExercises));
+                localStorage.setItem(customFormatsStorageKey, JSON.stringify(restoredState.customFormats));
+                localStorage.setItem(actionHistoryStorageKey, JSON.stringify(retainedHistory));
+            } catch (error) {
+                console.error('Impossible d’enregistrer l’état restauré', error);
+                showToast("Impossible d’enregistrer l’état restauré.", "error");
+                return;
+            }
+
+            workoutData = restoredState.workoutData;
+            customExercises = restoredState.customExercises;
+            removedExercises = restoredState.removedExercises;
+            customFormats = restoredState.customFormats;
+            actionHistory = retainedHistory;
+            lastRecordedState = restoredState;
+            selectedEntryIds.clear();
+            currentTablePage = 1;
+            renderTable();
+            populateExerciseDropdowns();
+            populateFormatOptions();
+            updateEntryCityForDate();
+            renderActionHistory();
+            scheduleCloudSync();
+            document.getElementById('toast-undo').classList.add('hidden');
+            showToast(`${index + 1} action(s) annulée(s) depuis l’historique`, "info");
+        }
+
         function saveData() {
             localStorage.setItem('iron_tracker_local_db', JSON.stringify(workoutData));
             scheduleCloudSync();
@@ -1634,6 +2034,7 @@
                 }
                 removedExercises = updatedRemovedExercises;
                 scheduleCloudSync();
+                recordActionHistory(`Exercice réactivé dans les suggestions : ${removedExercise}`);
                 populateExerciseDropdowns();
                 document.getElementById('input-exercise').value = removedExercise;
                 showToast("Exercice réactivé dans les suggestions !");
@@ -1656,6 +2057,7 @@
 
             customExercises = updatedExercises;
             scheduleCloudSync();
+            recordActionHistory(`Exercice ajouté aux suggestions : ${exercise}`);
             populateExerciseDropdowns();
             document.getElementById('input-exercise').value = exercise;
             showToast("Exercice ajouté aux suggestions !");
@@ -1692,6 +2094,7 @@
 
             removedExercises = updatedRemovedExercises;
             scheduleCloudSync();
+            recordActionHistory(`Exercice retiré des suggestions : ${exercise}`);
             populateExerciseDropdowns();
             document.getElementById('input-exercise').value = '';
             showToast("Exercice supprimé des suggestions");
@@ -1705,6 +2108,9 @@
                 const newDemoEntries = sampleDemoData.filter(item => !existingIds.has(String(item.id)));
                 workoutData = markDemoEntries(normalizeExerciseOrders([...existingData, ...newDemoEntries]));
                 saveData();
+                if (newDemoEntries.length) {
+                    recordActionHistory(`${newDemoEntries.length} série(s) de démonstration ajoutée(s)`);
+                }
                 renderTable();
                 populateExerciseDropdowns();
                 showToast(
@@ -1725,6 +2131,7 @@
 
             workoutData = workoutData.filter(item => !item.isDemo);
             saveData();
+            recordActionHistory(`${demoCount} série(s) de démonstration supprimée(s)`);
             renderTable();
             populateExerciseDropdowns();
             showToast(`${demoCount} série${demoCount > 1 ? 's' : ''} de démonstration supprimée${demoCount > 1 ? 's' : ''}`, "info");
@@ -1743,6 +2150,7 @@
                 };
                 workoutData = [];
                 saveData();
+                recordActionHistory('Toutes les séries supprimées');
                 renderTable();
                 populateExerciseDropdowns();
                 showUndoActionToast("Toutes les séries ont été effacées", 20000);
@@ -1817,6 +2225,7 @@
             const formatSuggestionSaved = rememberCustomFormat(newEntry.format);
             workoutData.push(newEntry);
             saveData();
+            recordActionHistory(`Série ajoutée : ${exercise}, ${weight} kg × ${newEntry.reps}`);
             renderTable();
             populateExerciseDropdowns();
             document.getElementById('input-city').value = newEntry.city;
@@ -1834,6 +2243,7 @@
             pendingUndoBulkEdit = null;
             pendingUndoDelete = { entries: [{ entry: deletedEntry, index: deletedIndex }] };
             saveData();
+            recordActionHistory(`Série supprimée : ${deletedEntry.exercise}`);
             renderTable();
             populateExerciseDropdowns();
             showDeleteUndoToast(1);
@@ -1853,6 +2263,7 @@
             workoutData = workoutData.filter(item => !deletedIds.has(String(item.id)));
             selectedEntries.forEach(item => selectedEntryIds.delete(String(item.entry.id)));
             saveData();
+            recordActionHistory(`${selectedCount} série(s) supprimée(s)`);
             renderTable();
             populateExerciseDropdowns();
             showDeleteUndoToast(selectedEntries.length);
@@ -1892,6 +2303,24 @@
             return text;
         }
 
+        function getHistoryFieldLabel(field) {
+            return ({
+                date: 'Date',
+                city: 'Ville',
+                type: 'Séance',
+                objective: 'Objectif',
+                format: 'Format',
+                exerciseOrder: 'Ordre de l’exercice',
+                exercise: 'Exercice',
+                setNumber: 'N° série',
+                reps: 'Répétitions',
+                weight: 'Charge',
+                rpe: 'RPE',
+                rest: 'Repos',
+                notes: 'Remarques'
+            })[field] || field;
+        }
+
         function applyBulkEdit() {
             const field = document.getElementById('bulk-edit-column').value;
             const status = document.getElementById('bulk-edit-status');
@@ -1911,6 +2340,10 @@
                         ? { [field]: entry[field], format: entry.format }
                         : { [field]: entry[field] }
                 }));
+                const changedCount = selectedEntries.filter(item =>
+                    item[field] !== value ||
+                    (field === 'objective' && String(value).toLocaleLowerCase('fr') !== 'force' && item.format)
+                ).length;
                 selectedEntries.forEach(item => {
                     item[field] = value;
                     if (field === 'objective' && String(value).toLocaleLowerCase('fr') !== 'force') item.format = '';
@@ -1920,6 +2353,9 @@
                 pendingUndoDelete = null;
                 pendingUndoBulkEdit = { entries: undoEntries, field };
                 saveData();
+                if (changedCount) {
+                    recordActionHistory(`Modification groupée de ${getHistoryFieldLabel(field)} sur ${changedCount} série(s)`);
+                }
                 renderTable();
                 populateExerciseDropdowns();
                 status.textContent = '';
@@ -1941,6 +2377,7 @@
                 saveData();
                 renderTable();
                 populateExerciseDropdowns();
+                recordActionHistory('Modification groupée annulée');
                 document.getElementById('toast-undo').classList.add('hidden');
                 showToast("Correction annulée", "info");
                 return;
@@ -1951,6 +2388,7 @@
         function undoLastDeletion() {
             if (!pendingUndoDelete) return;
             const entries = pendingUndoDelete.entries;
+            const restoredCount = entries.length;
             if (entries.some(({ entry }) => workoutData.some(item => String(item.id) === String(entry.id)))) {
                 pendingUndoDelete = null;
                 clearTimeout(undoDeleteTimer);
@@ -1968,11 +2406,14 @@
             currentTablePage = 1;
             renderTable();
             populateExerciseDropdowns();
+            recordActionHistory(`Suppression annulée : ${restoredCount} série(s) restaurée(s)`);
             showToast("Suppression annulée", "info");
         }
 
         function deleteLastCsvImport() {
-            const lastImportEntries = workoutData.filter(item => item.isLastCsvImport);
+            const lastImportEntries = workoutData
+                .map((entry, index) => ({ entry, index }))
+                .filter(({ entry }) => entry.isLastCsvImport);
             if (!lastImportEntries.length) {
                 showToast("Aucun import à supprimer", "info");
                 return;
@@ -1981,18 +2422,32 @@
             const count = lastImportEntries.length;
             if (!window.confirm(`Supprimer uniquement les ${count} série(s) du dernier import ? Les autres données seront conservées.`)) return;
 
+            pendingUndoBulkEdit = null;
+            pendingUndoDelete = { entries: lastImportEntries };
             workoutData = workoutData.filter(item => !item.isLastCsvImport);
             saveData();
+            recordActionHistory(`Dernier import supprimé : ${count} série(s)`);
             currentTablePage = 1;
             renderTable();
             populateExerciseDropdowns();
-            showToast(`${count} série(s) du dernier import supprimée(s).`, "info");
+            showUndoActionToast(
+                `${count} série(s) du dernier import supprimée(s).`,
+                5000,
+                "Annuler la suppression d'import"
+            );
         }
 
         // Édition Inline Directe
         function updateField(id, field, value) {
             const item = workoutData.find(d => d.id === id);
             if (item) {
+                const affectedEntries = field === 'exerciseOrder'
+                    ? workoutData.filter(entry => entry.date === item.date && entry.type === item.type && entry.exercise === item.exercise)
+                    : [item];
+                const previousValues = affectedEntries.map(entry => ({
+                    value: entry[field],
+                    format: entry.format
+                }));
                 let formatSuggestionSaved = true;
                 if (field === 'exerciseOrder') {
                     const order = parseInt(value, 10);
@@ -2022,6 +2477,14 @@
                 }
                 saveData();
                 populateExerciseDropdowns();
+                const changedCount = affectedEntries.filter((entry, index) =>
+                    entry[field] !== previousValues[index].value || entry.format !== previousValues[index].format
+                ).length;
+                if (changedCount) {
+                    const itemName = item.exercise ? ` : ${item.exercise}` : '';
+                    const countLabel = changedCount > 1 ? ` (${changedCount} séries)` : '';
+                    recordActionHistory(`Série modifiée — ${getHistoryFieldLabel(field)}${itemName}${countLabel}`);
+                }
                 if (formatSuggestionSaved) showToast("Mis à jour avec succès", "success");
             }
         }
@@ -2121,7 +2584,7 @@
                 }
                 renderTable();
             };
-            if (!['date', 'rpe'].includes(field)) input.addEventListener('change', commit);
+            if (!['date', 'rpe', 'reps', 'weight', 'rest'].includes(field)) input.addEventListener('change', commit);
             input.addEventListener('blur', commit);
             input.addEventListener('keydown', event => {
                 if (event.key === 'Enter') {
@@ -2451,18 +2914,73 @@
                 currentStart.setTime(start.getTime());
             }
 
-            const previousStart = period.days
-                ? new Date(currentStart)
-                : subtractCalendarMonths(currentStart, period.months);
-            if (period.days) previousStart.setDate(previousStart.getDate() - period.days);
+            return { currentStart, currentEnd };
+        }
 
-            return { currentStart, currentEnd, previousStart };
+        function getAnalyticsComparisonBuckets(data, mode, period, now) {
+            const datedData = data
+                .map(entry => ({ entry, date: new Date(`${entry.date}T00:00:00`) }))
+                .filter(item => !Number.isNaN(item.date.getTime()));
+            const latestDate = datedData.length
+                ? datedData.reduce((latest, item) => item.date > latest ? item.date : latest, datedData[0].date)
+                : new Date(now);
+            const oldestDate = datedData.length
+                ? datedData.reduce((oldest, item) => item.date < oldest ? item.date : oldest, datedData[0].date)
+                : null;
+            const monthsPerBucket = period.days / 30;
+            const currentEndExclusive = new Date(latestDate);
+            currentEndExclusive.setHours(0, 0, 0, 0);
+            currentEndExclusive.setDate(currentEndExclusive.getDate() + 1);
+            const buckets = [];
+            let start;
+            if (period.exactDays) {
+                start = new Date(latestDate);
+                start.setHours(0, 0, 0, 0);
+                start.setDate(start.getDate() - period.days + 1);
+            } else if (period.halfMonth) {
+                start = new Date(latestDate.getFullYear(), latestDate.getMonth(), latestDate.getDate() <= 15 ? 1 : 16);
+            } else {
+                start = new Date(latestDate.getFullYear(), latestDate.getMonth() - monthsPerBucket + 1, 1);
+            }
+            let endExclusive = currentEndExclusive;
+
+            while (true) {
+                const bucketData = datedData
+                    .filter(item => item.date >= start && item.date < endExclusive)
+                    .map(item => item.entry);
+                buckets.push({
+                    start: new Date(start),
+                    endExclusive: new Date(endExclusive),
+                    data: bucketData,
+                    metrics: getAnalyticsMetrics(bucketData, mode)
+                });
+
+                if (!oldestDate || oldestDate >= start) break;
+
+                endExclusive = new Date(start);
+                if (period.exactDays) {
+                    start = new Date(start);
+                    start.setDate(start.getDate() - period.days);
+                } else if (period.halfMonth) {
+                    start = start.getDate() === 16
+                        ? new Date(start.getFullYear(), start.getMonth(), 1)
+                        : new Date(start.getFullYear(), start.getMonth() - 1, 16);
+                } else {
+                    start = new Date(start.getFullYear(), start.getMonth() - monthsPerBucket, 1);
+                }
+            }
+
+            return buckets;
+        }
+
+        function formatAnalyticsBucketDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return formatDateForDisplay(`${year}-${month}-${day}`);
         }
 
         function getAnalyticsMetrics(data, mode) {
-            const max1RM = mode === 'session' || !data.length
-                ? 0
-                : Math.max(...data.map(d => calculate1RM(d.weight, d.reps)));
             const maxWeight = mode === 'session' || !data.length
                 ? 0
                 : Math.max(...data.map(d => d.weight));
@@ -2476,6 +2994,9 @@
                 });
             }
             const topSets = data.filter(d => d.weight === topSetWeightsByDate.get(d.date));
+            const max1RM = topSets.length
+                ? Math.max(...topSets.map(d => calculate1RM(d.weight, d.reps)))
+                : 0;
             const minTopSet1RM = topSets.length
                 ? Math.min(...topSets.map(d => calculate1RM(d.weight, d.reps)))
                 : 0;
@@ -2491,7 +3012,7 @@
 
             return {
                 max1RM,
-                max1RMDate: oldestDateFor(data, d => calculate1RM(d.weight, d.reps) === max1RM),
+                max1RMDate: oldestDateFor(topSets, d => calculate1RM(d.weight, d.reps) === max1RM),
                 min1RM: minTopSet1RM,
                 min1RMDate: oldestDateFor(topSets, d => calculate1RM(d.weight, d.reps) === minTopSet1RM),
                 maxWeight,
@@ -2499,6 +3020,9 @@
                 minWeight: minTopSetWeight,
                 minWeightDate: oldestDateFor(topSets, d => d.weight === minTopSetWeight),
                 totalVolume: data.reduce((total, d) => total + (d.weight * d.reps), 0),
+                averageRest: data.length
+                    ? Math.round(data.reduce((total, d) => total + (Number(d.rest) || 0), 0) / data.length)
+                    : 0,
                 setCount: data.length,
                 sessionCount: new Set(data.map(d => d.date)).size
             };
@@ -2508,6 +3032,26 @@
         function updateAnalytics() {
             const mode = document.getElementById('analytics-mode-select').value;
             const sessionMode = mode === 'session';
+            const tablePeriodSelect = document.getElementById('comparative-table-period-select');
+            const customTableDaysControl = document.getElementById('comparative-table-custom-days-control');
+            const customTableDaysInput = document.getElementById('comparative-table-custom-days');
+            const tablePeriodOption = comparativeTablePeriods.find(period =>
+                period.value === tablePeriodSelect.value
+            ) || comparativeTablePeriods[1];
+            customTableDaysControl.classList.toggle('hidden', !tablePeriodOption.custom);
+            let selectedTablePeriod = tablePeriodOption;
+            if (tablePeriodOption.custom) {
+                const customDays = Number(customTableDaysInput.value);
+                if (!Number.isSafeInteger(customDays) || customDays < 1) {
+                    showToast("Saisis un nombre entier de jours supérieur ou égal à 1", "error");
+                    return;
+                }
+                selectedTablePeriod = {
+                    ...tablePeriodOption,
+                    days: customDays,
+                    exactDays: true
+                };
+            }
             const selectedExercise = document.getElementById('analytics-exercise-select').value.trim();
             const selectedSession = document.getElementById('analytics-session-select').value.trim();
             const selectedObjectives = new Set([...document.querySelectorAll('#analytics-objective-filter input:checked')]
@@ -2519,9 +3063,10 @@
             const matchesFormat = d => !selectedFormats.size ||
                 selectedFormats.has(String(d.format || '').trim().toLocaleLowerCase('fr'));
             const notesFilter = document.getElementById('analytics-notes-filter').value.trim().toLocaleLowerCase('fr');
-            const selectedPeriod = analyticsPeriods.find(period =>
+            const selectedPeriodOption = analyticsPeriods.find(period =>
                 period.value === document.getElementById('analytics-period-select').value
             ) || analyticsPeriods[1];
+            const selectedPeriod = selectedPeriodOption;
 
             document.getElementById('analytics-exercise-control').classList.toggle('hidden', sessionMode);
             document.getElementById('analytics-session-control').classList.toggle('hidden', !sessionMode);
@@ -2554,80 +3099,90 @@
                     const date = new Date(`${d.date}T00:00:00`);
                     return date >= range.currentStart && date <= range.currentEnd;
                 });
-                const previousData = selectedData.filter(d => {
-                    const date = new Date(`${d.date}T00:00:00`);
-                    return date >= range.previousStart && date < range.currentStart;
-                });
                 return {
                     period,
                     range,
                     currentData,
-                    currentMetrics: getAnalyticsMetrics(currentData, mode),
-                    previousMetrics: getAnalyticsMetrics(previousData, mode)
+                    currentMetrics: getAnalyticsMetrics(currentData, mode)
                 };
             });
             const selectedComparison = periodComparisons.find(comparison =>
                 comparison.period.value === selectedPeriod.value
             );
             const currentMetrics = selectedComparison.currentMetrics;
-            const previousMetrics = selectedComparison.previousMetrics;
             const currentPeriodData = selectedComparison.currentData;
-            const currAvgReps = currentPeriodData.length
-                ? (currentPeriodData.reduce((total, d) => total + Number(d.reps), 0) / currentPeriodData.length).toFixed(1)
-                : 0;
-            const currAvgRest = currentPeriodData.length
-                ? Math.round(currentPeriodData.reduce((total, d) => total + (Number(d.rest) || 0), 0) / currentPeriodData.length)
-                : 0;
-            const periodLabel = selectedPeriod.label;
+            const periodLabel = `sur les ${selectedPeriod.label}`;
 
-            document.getElementById('kpi-1rm-label').textContent = sessionMode
-                ? `Séances effectuées (${selectedPeriod.shortLabel})`
-                : 'Meilleur 1RM estimé (Epley)';
-            document.getElementById('kpi-1rm-description').textContent = sessionMode
-                ? 'Nombre de séances de ce type'
-                : currentMetrics.max1RMDate
-                    ? `Meilleure série du ${formatDateForDisplay(currentMetrics.max1RMDate)}`
-                    : 'Aucune série sur la période';
-            document.getElementById('kpi-max-weight-label').textContent = sessionMode
-                ? `Séries réalisées (${selectedPeriod.shortLabel})`
-                : 'Charge Max Soulevée';
-            document.getElementById('kpi-max-weight-description').textContent = sessionMode
-                ? 'Séries avec au moins 1 répétition'
-                : currentMetrics.maxWeightDate
-                    ? `Série du ${formatDateForDisplay(currentMetrics.maxWeightDate)}`
-                    : 'Aucune série sur la période';
-            document.getElementById('kpi-volume-label').textContent = `Volume Total (${selectedPeriod.shortLabel})`;
+            const kpis = sessionMode
+                ? [
+                    { label: 'Volume total accumulé', value: `${currentMetrics.totalVolume.toLocaleString()} kg`, description: 'Somme de (Charge × Reps)', metric: 'totalVolume' },
+                    { label: 'Séries avec au moins 1 répétition', value: currentMetrics.setCount, description: 'Séries de la période sélectionnée', metric: 'setCount' },
+                    { label: 'Séances effectuées', value: currentMetrics.sessionCount, description: 'Séances de ce type', metric: 'sessionCount' },
+                    { label: 'Temps de repos moyen', value: `${currentMetrics.averageRest} s`, description: 'Moyenne observée par série', metric: 'averageRest' }
+                ]
+                : [
+                    {
+                        label: 'Meilleur 1RM estimé (Epley, top sets)',
+                        value: `${currentMetrics.max1RM} kg`,
+                        description: currentMetrics.max1RMDate
+                            ? `Meilleure série du ${formatDateForDisplay(currentMetrics.max1RMDate)}`
+                            : 'Aucune série sur la période',
+                        metric: 'max1RM'
+                    },
+                    {
+                        label: '1RM estimé le plus bas (top sets)',
+                        value: `${currentMetrics.min1RM} kg`,
+                        description: currentMetrics.min1RMDate
+                            ? `Série du ${formatDateForDisplay(currentMetrics.min1RMDate)}`
+                            : 'Aucune série sur la période',
+                        metric: 'min1RM'
+                    },
+                    {
+                        label: 'Charge max soulevée (top sets)',
+                        value: `${currentMetrics.maxWeight} kg`,
+                        description: currentMetrics.maxWeightDate
+                            ? `Série du ${formatDateForDisplay(currentMetrics.maxWeightDate)}`
+                            : 'Aucune série sur la période',
+                        metric: 'maxWeight'
+                    },
+                    {
+                        label: 'Charge minimale soulevée (top sets)',
+                        value: `${currentMetrics.minWeight} kg`,
+                        description: currentMetrics.minWeightDate
+                            ? `Série du ${formatDateForDisplay(currentMetrics.minWeightDate)}`
+                            : 'Aucune série sur la période',
+                        metric: 'minWeight'
+                    }
+                ];
+            const kpiElements = [
+                ['kpi-1rm-label', 'kpi-1rm', 'kpi-1rm-description', 'kpi-1rm-diff'],
+                ['kpi-max-weight-label', 'kpi-max-weight', 'kpi-max-weight-description', 'kpi-weight-diff'],
+                ['kpi-third-label', 'kpi-third-value', 'kpi-third-description', 'kpi-third-diff'],
+                ['kpi-fourth-label', 'kpi-fourth-value', 'kpi-fourth-description', 'kpi-fourth-diff']
+            ];
+            kpis.forEach((kpi, index) => {
+                const [labelId, valueId, descriptionId, diffId] = kpiElements[index];
+                document.getElementById(labelId).textContent = kpi.label;
+                document.getElementById(valueId).textContent = kpi.value;
+                document.getElementById(descriptionId).textContent = kpi.description;
+                const diffElement = document.getElementById(diffId);
+                if (index % 2 === 0) {
+                    diffElement.classList.remove('hidden');
+                    renderDiffBadge(diffId, currentMetrics[kpi.metric], currentMetrics[kpis[index + 1].metric]);
+                } else {
+                    diffElement.classList.add('hidden');
+                    diffElement.textContent = '';
+                }
+            });
             document.getElementById('progression-chart-title').textContent = sessionMode
-                ? `Volume total par séance sur les ${periodLabel}`
-                : `Évolution de la Charge & 1RM Estimé sur les ${periodLabel}`;
+                ? `Volume total par séance ${periodLabel}`
+                : `Évolution de la Charge & 1RM Estimé ${periodLabel}`;
             document.getElementById('volume-chart-title').textContent = sessionMode
-                ? `Nombre de séries par séance sur les ${periodLabel}`
-                : `Volume Total par Séance sur les ${periodLabel} (kg)`;
+                ? `Nombre de séries par séance ${periodLabel}`
+                : `Volume Total par Séance ${periodLabel} (kg)`;
             document.getElementById('progression-chart-hint').textContent = sessionMode
                 ? 'Survolez un point pour voir les séries de cette séance, y compris celles à 0 répétition.'
                 : 'Survolez un point vert pour voir chaque série, y compris celles à 0 répétition.';
-
-            document.getElementById('kpi-1rm').textContent = sessionMode
-                ? `${currentMetrics.sessionCount}`
-                : `${currentMetrics.max1RM} kg`;
-            document.getElementById('kpi-max-weight').textContent = sessionMode
-                ? `${currentMetrics.setCount}`
-                : `${currentMetrics.maxWeight} kg`;
-            document.getElementById('kpi-volume').textContent = `${currentMetrics.totalVolume.toLocaleString()} kg`;
-            document.getElementById('kpi-avg-reps').textContent = `${currAvgReps} reps`;
-            document.getElementById('kpi-avg-rest').textContent = `${currAvgRest}s`;
-
-            renderDiffBadge(
-                'kpi-1rm-diff',
-                sessionMode ? currentMetrics.sessionCount : currentMetrics.max1RM,
-                sessionMode ? previousMetrics.sessionCount : previousMetrics.max1RM
-            );
-            renderDiffBadge(
-                'kpi-weight-diff',
-                sessionMode ? currentMetrics.setCount : currentMetrics.maxWeight,
-                sessionMode ? previousMetrics.setCount : previousMetrics.maxWeight
-            );
-            renderDiffBadge('kpi-volume-diff', currentMetrics.totalVolume, previousMetrics.totalVolume);
 
             const chartDetailData = workoutData.filter(d => {
                 const date = new Date(`${d.date}T00:00:00`);
@@ -2640,18 +3195,18 @@
                     date <= selectedComparison.range.currentEnd;
             });
             renderCharts(currentPeriodData, mode, chartDetailData);
-            renderComparativeTable(mode, periodComparisons);
+            renderComparativeTable(mode, selectedTablePeriod, selectedData, now);
         }
 
-        function renderDiffBadge(elementId, current, previous) {
+        function renderDiffBadge(elementId, current, comparisonValue) {
             const el = document.getElementById(elementId);
-            if (!previous || previous === 0) {
+            if (!comparisonValue || comparisonValue === 0) {
                 el.textContent = "N/A";
                 el.className = "text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400";
                 return;
             }
 
-            const diff = ((current - previous) / previous) * 100;
+            const diff = ((current - comparisonValue) / comparisonValue) * 100;
             const formatted = (diff >= 0 ? "+" : "") + diff.toFixed(1) + "%";
 
             if (diff > 0) {
@@ -2666,14 +3221,18 @@
             }
         }
 
-        function renderComparativeTable(mode, periodComparisons) {
+        function renderComparativeTable(mode, period, selectedData, now) {
+            const colgroup = document.getElementById('comparative-table-columns');
             const thead = document.getElementById('comparative-table-head');
             const tbody = document.getElementById('comparative-table-body');
             const calcDiff = (current, previous) => previous
                 ? ((current - previous) / previous * 100).toFixed(1)
                 : null;
+            const buckets = getAnalyticsComparisonBuckets(selectedData, mode, period, now);
+            colgroup.innerHTML = `<col style="width: 180px;">${buckets.map(() => '<col style="width: 120px;">').join('')}`;
             const formatMetric = (key, value, metrics) => {
                 if (key === 'totalVolume') return `${value.toLocaleString()} kg`;
+                if (key === 'averageRest') return `${value} s`;
                 if (['max1RM', 'min1RM', 'maxWeight', 'minWeight'].includes(key)) {
                     const date = metrics[`${key}Date`];
                     return `<span>${value} kg</span>${date ? `<span class="block text-[10px] text-slate-500 font-sans">Le ${formatDateForDisplay(date)}</span>` : ''}`;
@@ -2684,42 +3243,48 @@
                 ? [
                     { key: 'totalVolume', label: 'Volume total accumulé' },
                     { key: 'setCount', label: 'Séries avec au moins 1 répétition' },
-                    { key: 'sessionCount', label: 'Séances effectuées' }
+                    { key: 'sessionCount', label: 'Séances effectuées' },
+                    { key: 'averageRest', label: 'Temps de repos moyen' }
                 ]
                 : [
-                    { key: 'max1RM', label: 'Meilleur 1RM estimé (Epley)' },
+                    { key: 'max1RM', label: 'Meilleur 1RM estimé (Epley, top sets)' },
                     { key: 'min1RM', label: '1RM estimé le plus bas (top sets)' },
-                    { key: 'maxWeight', label: 'Charge max soulevée' },
+                    { key: 'maxWeight', label: 'Charge max soulevée (top sets)' },
                     { key: 'minWeight', label: 'Charge minimale soulevée (top sets)' },
                     { key: 'totalVolume', label: 'Volume total accumulé' },
-                    { key: 'setCount', label: 'Séries totales effectuées' }
+                    { key: 'setCount', label: 'Séries totales effectuées' },
+                    { key: 'averageRest', label: 'Temps de repos moyen' }
                 ];
 
             thead.innerHTML = `
                 <tr>
-                    <th rowspan="2" class="py-2.5 px-4 align-middle">Métrique</th>
-                    ${analyticsPeriods.map(period => `<th colspan="2" class="py-2.5 px-4 text-center border-l border-slate-800">${period.label}</th>`).join('')}
-                </tr>
-                <tr>
-                    ${analyticsPeriods.map(() => `
-                        <th class="py-2 px-3 text-center border-l border-slate-800/60">Valeur</th>
-                        <th class="py-2 px-3 text-center">Évolution %</th>
-                    `).join('')}
+                    <th class="py-2.5 px-4 align-middle">Métrique</th>
+                    ${buckets.map(bucket => {
+                        const inclusiveEnd = new Date(bucket.endExclusive);
+                        inclusiveEnd.setDate(inclusiveEnd.getDate() - 1);
+                        return `
+                            <th class="py-2.5 px-4 text-center border-l border-slate-800">
+                                <span class="block text-[10px] font-bold normal-case text-slate-400">${formatAnalyticsBucketDate(bucket.start)} – ${formatAnalyticsBucketDate(inclusiveEnd)}</span>
+                            </th>
+                        `;
+                    }).join('')}
                 </tr>
             `;
 
             tbody.innerHTML = metrics.map(metric => `
                 <tr class="hover:bg-slate-800/30">
                     <td class="py-2.5 px-4 font-semibold text-slate-200">${metric.label}</td>
-                    ${periodComparisons.map(comparison => {
-                        const current = comparison.currentMetrics[metric.key];
-                        const previous = comparison.previousMetrics[metric.key];
-                        const difference = calcDiff(current, previous);
+                    ${buckets.map((bucket, index) => {
+                        if (!bucket.data.length) {
+                            return '<td class="py-2.5 px-3 text-center font-mono text-slate-500 border-l border-slate-800/60">--</td>';
+                        }
+                        const current = bucket.metrics[metric.key];
+                        const olderBucket = buckets[index + 1];
+                        const difference = olderBucket && olderBucket.data.length
+                            ? calcDiff(current, olderBucket.metrics[metric.key])
+                            : null;
                         if (difference === null) {
-                            return `
-                                <td class="py-2.5 px-3 text-center font-mono text-emerald-400 font-bold border-l border-slate-800/60">${formatMetric(metric.key, current, comparison.currentMetrics)}</td>
-                                <td class="py-2.5 px-3 text-center font-mono text-slate-500">--</td>
-                            `;
+                            return `<td class="py-2.5 px-3 text-center font-mono text-emerald-400 font-bold border-l border-slate-800/60">${formatMetric(metric.key, current, bucket.metrics)}</td>`;
                         }
                         const numericDifference = Number(difference);
                         const colorClass = numericDifference > 0
@@ -2727,8 +3292,10 @@
                             : numericDifference < 0 ? 'text-rose-400' : 'text-slate-400';
                         const prefix = numericDifference > 0 ? '+' : '';
                         return `
-                            <td class="py-2.5 px-3 text-center font-mono text-emerald-400 font-bold border-l border-slate-800/60">${formatMetric(metric.key, current, comparison.currentMetrics)}</td>
-                            <td class="py-2.5 px-3 text-center font-mono"><span class="font-bold ${colorClass}">${prefix}${difference}%</span></td>
+                            <td class="py-2.5 px-3 text-center font-mono border-l border-slate-800/60">
+                                <span class="font-bold text-emerald-400">${formatMetric(metric.key, current, bucket.metrics)}</span>
+                                <span class="mt-1 block text-[10px] ${colorClass}">${prefix}${difference}%</span>
+                            </td>
                         `;
                     }).join('')}
                 </tr>
@@ -3044,7 +3611,7 @@
             overlay.setAttribute('aria-hidden', 'true');
         }
 
-        function downloadFileWithProgress(filename, contentFactory, mimeType, successMessage) {
+        function downloadFileWithProgress(filename, contentFactory, mimeType, successMessage, actionDescription) {
             showProgress("Exportation en cours", "Préparation du fichier...");
             requestAnimationFrame(() => {
                 updateProgress(20, "Préparation des données...");
@@ -3064,6 +3631,7 @@
                             setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
                             finishProgress("Téléchargement lancé.");
                             showToast(successMessage);
+                            recordActionHistory(actionDescription);
                         } catch (error) {
                             if (downloadUrl) URL.revokeObjectURL(downloadUrl);
                             failProgress("Échec de l'exportation.");
@@ -3131,7 +3699,8 @@
                     filename,
                     () => JSON.stringify(entries.map(stripCsvImportMarker), null, 2),
                     "application/json;charset=utf-8",
-                    "Fichier JSON exporté !"
+                    "Fichier JSON exporté !",
+                    `Export JSON : ${entries.length} série(s) (${startDate} au ${endDate})`
                 );
                 return;
             }
@@ -3154,7 +3723,7 @@
                     `"${(d.notes || '').replace(/"/g, '""')}"`
                 ]);
                 return [headers.join(","), ...rows.map(row => row.join(","))].join("\n");
-            }, "text/csv;charset=utf-8", "Fichier CSV exporté !");
+            }, "text/csv;charset=utf-8", "Fichier CSV exporté !", `Export CSV : ${entries.length} série(s) (${startDate} au ${endDate})`);
         }
 
         // Export JSON
@@ -3777,6 +4346,7 @@
             workoutData = markDemoEntries(normalizeExerciseOrders([...existingEntries, ...importedEntries]));
             currentTablePage = 1;
             saveData();
+            recordActionHistory(`${entries.length} série(s) importée(s) depuis une note Samsung`);
             renderTable();
             populateExerciseDropdowns();
             document.getElementById('samsung-note-status').className = 'min-h-5 text-sm text-emerald-300';
@@ -3873,6 +4443,7 @@
                             selectedEntryIds.clear();
                             workoutData = markDemoEntries(normalizeExerciseOrders(filterDemoEntries(parsed.map(stripCsvImportMarker))));
                             saveData();
+                            recordActionHistory(`Import JSON : ${parsed.length} série(s)`);
                             renderTable();
                             populateExerciseDropdowns();
                             showToast("Données JSON importées avec succès !");
@@ -3959,6 +4530,7 @@
                             offsetImportedExerciseOrders(existingEntries, newEntries);
                             workoutData = markDemoEntries(normalizeExerciseOrders([...existingEntries, ...newEntries]));
                             saveData();
+                            recordActionHistory(`Import CSV : ${newEntries.length} série(s)${invalidDateRows ? `, ${invalidDateRows} ligne(s) ignorée(s)` : ''}`);
                             renderTable();
                             populateExerciseDropdowns();
                             showToast(`${newEntries.length} séries importées depuis le CSV !${invalidDateRows ? ` ${invalidDateRows} ligne(s) ignorée(s) : date invalide.` : ''}`, invalidDateRows ? 'info' : 'success');
@@ -4011,9 +4583,10 @@
             showUndoActionToast(deletedCount === 1 ? "Série supprimée" : `${deletedCount} séries supprimées`);
         }
 
-        function showUndoActionToast(message, durationMs = 5000) {
+        function showUndoActionToast(message, durationMs = 5000, undoLabel = "Annuler") {
             const undoButton = document.getElementById('toast-undo');
             clearTimeout(undoDeleteTimer);
+            undoButton.textContent = undoLabel;
             undoButton.classList.remove('hidden');
             showToast(message, "info");
             undoDeleteTimer = setTimeout(() => {
