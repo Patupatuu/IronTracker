@@ -55,6 +55,7 @@
         }
         td[data-field] {
             cursor: cell;
+            touch-action: manipulation;
         }
         td[data-field]:hover {
             outline: 1px solid #334155;
@@ -1110,9 +1111,16 @@
             });
             tableBody.addEventListener('click', event => {
                 const deleteButton = event.target.closest('[data-delete-id]');
-                if (!deleteButton) return;
-                const item = workoutData.find(entry => String(entry.id) === deleteButton.dataset.deleteId);
-                if (item) deleteEntry(item.id);
+                if (deleteButton) {
+                    const item = workoutData.find(entry => String(entry.id) === deleteButton.dataset.deleteId);
+                    if (item) deleteEntry(item.id);
+                    return;
+                }
+
+                const cell = event.target.closest('td[data-field]');
+                const isTouchInput = event.pointerType === 'touch' ||
+                    (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+                if (cell && isTouchInput) editTableCell(cell);
             });
             
             // Paramètres globaux Chart.js
@@ -2860,7 +2868,7 @@
                 const itemId = String(item.id);
                 const cell = (field, value, classes = '', editable = true) => {
                     const editAttributes = editable
-                        ? `data-id="${escapeHtml(itemId)}" data-field="${field}" tabindex="0" title="Double-cliquer ou appuyer sur Entrée pour modifier"`
+                        ? `data-id="${escapeHtml(itemId)}" data-field="${field}" tabindex="0" title="Toucher, double-cliquer ou appuyer sur Entrée pour modifier"`
                         : '';
                     return `<td ${editAttributes} class="py-2 px-3 ${classes}">${escapeHtml(String(value ?? ''))}</td>`;
                 };
