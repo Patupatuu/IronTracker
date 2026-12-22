@@ -49,6 +49,10 @@
         .exercise-column {
             min-width: 14rem;
         }
+        .demo-entry-row td:not(:first-child),
+        .demo-entry-row td button {
+            color: #f87171;
+        }
         td[data-field] {
             cursor: cell;
         }
@@ -563,6 +567,7 @@
                             <label class="inline-flex items-center gap-1"><input type="checkbox" value="x1" onchange="updateAnalytics()" class="accent-emerald-500">x1</label>
                             <label class="inline-flex items-center gap-1"><input type="checkbox" value="x2" onchange="updateAnalytics()" class="accent-emerald-500">x2</label>
                             <label class="inline-flex items-center gap-1"><input type="checkbox" value="x3" onchange="updateAnalytics()" class="accent-emerald-500">x3</label>
+                            <label class="inline-flex items-center gap-1"><input type="checkbox" value="x4" onchange="updateAnalytics()" class="accent-emerald-500">x4</label>
                             <label class="inline-flex items-center gap-1"><input type="checkbox" value="x5" onchange="updateAnalytics()" class="accent-emerald-500">x5</label>
                             <label class="inline-flex items-center gap-1"><input type="checkbox" value="x6" onchange="updateAnalytics()" class="accent-emerald-500">x6</label>
                         </div>
@@ -665,7 +670,15 @@
             <div id="chart-window-controls" class="hidden bg-slate-900 border border-slate-800 rounded-2xl px-5 py-4 shadow-xl">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <label id="chart-window-label" for="chart-window-slider" class="text-xs font-medium text-slate-300">Dates affichées</label>
-                    <button id="chart-window-toggle" type="button" onclick="toggleChartPointLimit()" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:border-emerald-500 focus:outline-none focus:border-emerald-500">Tout afficher</button>
+                    <div class="flex items-center gap-1">
+                        <button id="chart-window-previous" type="button" onclick="shiftChartWindow(-1)" aria-label="Afficher les 20 dates précédentes" title="Afficher les 20 dates précédentes" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-emerald-400 hover:border-emerald-500 focus:outline-none focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button id="chart-window-next" type="button" onclick="shiftChartWindow(1)" aria-label="Afficher les 20 dates suivantes" title="Afficher les 20 dates suivantes" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-emerald-400 hover:border-emerald-500 focus:outline-none focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                        <button id="chart-window-toggle" type="button" onclick="toggleChartPointLimit()" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:border-emerald-500 focus:outline-none focus:border-emerald-500">Tout afficher</button>
+                    </div>
                 </div>
                 <input id="chart-window-slider" type="range" min="0" max="0" value="0" step="1" oninput="setChartWindow(this.value)" aria-label="Naviguer entre les dates des graphiques" class="w-full accent-emerald-500">
             </div>
@@ -874,7 +887,7 @@
         const removedExercisesStorageKey = 'iron_tracker_removed_exercises';
         const customFormatsStorageKey = 'iron_tracker_custom_formats';
         const actionHistoryStorageKey = 'iron_tracker_action_history';
-        const defaultFormats = ['x1', 'x2', 'x3', 'x5', 'x6'];
+        const defaultFormats = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6'];
         const supabaseClient = window.supabase && typeof window.supabase.createClient === 'function'
             ? window.supabase.createClient(
                 'https://tduqtqwgzxtggsmwoaiu.supabase.co',
@@ -1010,9 +1023,42 @@
             return d.toISOString().split('T')[0];
         }
 
+        function getDemoDate(entries) {
+            const today = new Date();
+            const todayString = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, '0'),
+                String(today.getDate()).padStart(2, '0')
+            ].join('-');
+            const latestPersonalDate = entries
+                .filter(entry => !entry.isDemo && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
+                .map(entry => String(entry.date))
+                .sort()
+                .pop();
+
+            if (!latestPersonalDate || latestPersonalDate < todayString) return todayString;
+
+            const [year, month, day] = latestPersonalDate.split('-').map(Number);
+            const nextDate = new Date(year, month - 1, day + 1);
+            return [
+                nextDate.getFullYear(),
+                String(nextDate.getMonth() + 1).padStart(2, '0'),
+                String(nextDate.getDate()).padStart(2, '0')
+            ].join('-');
+        }
+
+        function alignDemoDates(entries) {
+            const demoDate = getDemoDate(entries);
+            return entries.map(entry =>
+                entry.isDemo && entry.date !== demoDate
+                    ? { ...entry, date: demoDate }
+                    : entry
+            );
+        }
+
         // Données d'exemple pré-chargées
         const sampleDemoData = [
-            // Exemples répartis entre la période précédente et la période récente
+            // Cinq séries d'exemple conservées comme données de démonstration
             { id: 101, date: getRelativeDate(55), type: "Push", exercise: "Développé couché", setNumber: 1, weight: 75, reps: 10, rest: 90, notes: "Reprise" },
             { id: 104, date: getRelativeDate(45), type: "Push", exercise: "Développé couché", setNumber: 1, weight: 77.5, reps: 10, rest: 90, notes: "" },
             { id: 201, date: getRelativeDate(25), type: "Push", exercise: "Développé couché", setNumber: 1, weight: 82.5, reps: 10, rest: 90, notes: "Sensations top" },
@@ -1771,6 +1817,7 @@
         }
 
         function saveData() {
+            workoutData = alignDemoDates(workoutData);
             localStorage.setItem('iron_tracker_local_db', JSON.stringify(workoutData));
             scheduleCloudSync();
         }
@@ -1779,12 +1826,15 @@
             const saved = localStorage.getItem('iron_tracker_local_db');
             if (saved) {
                 try {
-                    workoutData = markDemoEntries(normalizeExerciseOrders(filterDemoEntries(JSON.parse(saved))));
+                    const loadedData = markDemoEntries(normalizeExerciseOrders(filterDemoEntries(JSON.parse(saved))));
+                    workoutData = alignDemoDates(loadedData);
+                    if (JSON.stringify(workoutData) !== JSON.stringify(loadedData)) saveData();
                 } catch(e) {
-                    workoutData = markDemoEntries(normalizeExerciseOrders([...sampleDemoData]));
+                    workoutData = alignDemoDates(markDemoEntries(normalizeExerciseOrders([...sampleDemoData])));
+                    saveData();
                 }
             } else {
-                workoutData = markDemoEntries(normalizeExerciseOrders([...sampleDemoData]));
+                workoutData = alignDemoDates(markDemoEntries(normalizeExerciseOrders([...sampleDemoData])));
                 saveData();
             }
         }
@@ -2104,9 +2154,18 @@
         function loadDemoData() {
             if (confirm("Voulez-vous ajouter les données de démonstration à vos séries ?")) {
                 const existingData = filterDemoEntries(workoutData);
-                const existingIds = new Set(existingData.map(item => String(item.id)));
-                const newDemoEntries = sampleDemoData.filter(item => !existingIds.has(String(item.id)));
-                workoutData = markDemoEntries(normalizeExerciseOrders([...existingData, ...newDemoEntries]));
+                const demoDate = getDemoDate(existingData);
+                const demoEntries = sampleDemoData.map(item => ({ ...item, date: demoDate }));
+                const demoEntriesById = new Map(demoEntries.map(item => [String(item.id), item]));
+                const updatedExistingData = existingData.map(item =>
+                    demoEntriesById.has(String(item.id))
+                        ? { ...item, date: demoDate }
+                        : item
+                );
+                const existingIds = new Set(updatedExistingData.map(item => String(item.id)));
+                const newDemoEntries = demoEntries.filter(item => !existingIds.has(String(item.id)));
+                workoutData = alignDemoDates(markDemoEntries(normalizeExerciseOrders([...updatedExistingData, ...newDemoEntries])));
+                currentTablePage = 1;
                 saveData();
                 if (newDemoEntries.length) {
                     recordActionHistory(`${newDemoEntries.length} série(s) de démonstration ajoutée(s)`);
@@ -2644,6 +2703,8 @@
                 return matchesSearch;
             });
             filtered.sort((a, b) => {
+                if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? -1 : 1;
+
                 let valA = a[currentSortField];
                 let valB = b[currentSortField];
                 let comparison;
@@ -2806,7 +2867,7 @@
                 const isForceObjective = String(item.objective || '').trim().toLocaleLowerCase('fr') === 'force';
 
                 return `
-                    <tr class="${rowClass} ${separatorClass}" title="${item.isDemo ? 'Donnée de démonstration' : ''}">
+                    <tr class="${rowClass} ${separatorClass}${item.isDemo ? ' demo-entry-row' : ''}" title="${item.isDemo ? 'Donnée de démonstration' : ''}">
                         <td class="py-2 px-2 text-center">
                             <input type="checkbox" value="${escapeHtml(itemId)}" onchange="toggleEntrySelection(this.value, this.checked)" aria-label="Sélectionner la série ${escapeHtml(String(item.setNumber))}" class="h-4 w-4 accent-emerald-500"${selectedEntryIds.has(itemId) ? ' checked' : ''}>
                         </td>
@@ -3354,6 +3415,12 @@
             renderChartWindow();
         }
 
+        function shiftChartWindow(direction) {
+            if (showAllChartPoints || !chartDataModel) return;
+            chartWindowStart += direction * chartPointLimit;
+            renderChartWindow();
+        }
+
         function toggleChartPointLimit() {
             showAllChartPoints = !showAllChartPoints;
             renderChartWindow();
@@ -3380,10 +3447,14 @@
             const slider = document.getElementById('chart-window-slider');
             const windowLabel = document.getElementById('chart-window-label');
             const toggleButton = document.getElementById('chart-window-toggle');
+            const previousButton = document.getElementById('chart-window-previous');
+            const nextButton = document.getElementById('chart-window-next');
             controls.classList.toggle('hidden', dateKeys.length <= chartPointLimit);
             slider.max = String(maxStart);
             slider.value = String(chartWindowStart);
             slider.disabled = showAllChartPoints || maxStart === 0;
+            previousButton.disabled = showAllChartPoints || chartWindowStart === 0;
+            nextButton.disabled = showAllChartPoints || chartWindowStart === maxStart;
             toggleButton.textContent = showAllChartPoints ? `Afficher ${chartPointLimit} dates` : 'Tout afficher';
             toggleButton.setAttribute('aria-pressed', String(showAllChartPoints));
             if (showAllChartPoints) {
